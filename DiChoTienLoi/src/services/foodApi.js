@@ -131,148 +131,6 @@ export const fetchUnits = async () => {
     return response.json();
 };
 
-// ==================== CATEGORY CRUD ====================
-
-/**
- * Create a new category
- */
-export const createCategory = async (data) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const newCategory = {
-            id: Date.now().toString(),
-            name: data.name,
-            icon: data.icon || '📦',
-        };
-        MOCK_CATEGORIES.push(newCategory);
-        return newCategory;
-    }
-
-    const response = await fetch(`${BASE_URL}/categories`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Failed to create category');
-    return response.json();
-};
-
-/**
- * Update a category
- */
-export const updateCategory = async (id, data) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const index = MOCK_CATEGORIES.findIndex(c => c.id === id);
-        if (index === -1) throw new Error('Category not found');
-
-        MOCK_CATEGORIES[index] = {
-            ...MOCK_CATEGORIES[index],
-            name: data.name,
-            icon: data.icon || MOCK_CATEGORIES[index].icon,
-        };
-        return MOCK_CATEGORIES[index];
-    }
-
-    const response = await fetch(`${BASE_URL}/categories/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Failed to update category');
-    return response.json();
-};
-
-/**
- * Delete a category
- */
-export const deleteCategory = async (id) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const index = MOCK_CATEGORIES.findIndex(c => c.id === id);
-        if (index === -1) throw new Error('Category not found');
-        MOCK_CATEGORIES.splice(index, 1);
-        return true;
-    }
-
-    const response = await fetch(`${BASE_URL}/categories/${id}`, {
-        method: 'DELETE',
-    });
-    if (!response.ok) throw new Error('Failed to delete category');
-    return true;
-};
-
-// ==================== UNIT CRUD ====================
-
-/**
- * Create a new unit
- */
-export const createUnit = async (data) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const newUnit = {
-            id: Date.now().toString(),
-            name: data.name,
-            fullName: data.fullName || data.name,
-        };
-        MOCK_UNITS.push(newUnit);
-        return newUnit;
-    }
-
-    const response = await fetch(`${BASE_URL}/units`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Failed to create unit');
-    return response.json();
-};
-
-/**
- * Update a unit
- */
-export const updateUnit = async (id, data) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const index = MOCK_UNITS.findIndex(u => u.id === id);
-        if (index === -1) throw new Error('Unit not found');
-
-        MOCK_UNITS[index] = {
-            ...MOCK_UNITS[index],
-            name: data.name,
-            fullName: data.fullName || MOCK_UNITS[index].fullName,
-        };
-        return MOCK_UNITS[index];
-    }
-
-    const response = await fetch(`${BASE_URL}/units/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Failed to update unit');
-    return response.json();
-};
-
-/**
- * Delete a unit
- */
-export const deleteUnit = async (id) => {
-    if (USE_MOCK_API) {
-        await delay(300);
-        const index = MOCK_UNITS.findIndex(u => u.id === id);
-        if (index === -1) throw new Error('Unit not found');
-        MOCK_UNITS.splice(index, 1);
-        return true;
-    }
-
-    const response = await fetch(`${BASE_URL}/units/${id}`, {
-        method: 'DELETE',
-    });
-    if (!response.ok) throw new Error('Failed to delete unit');
-    return true;
-};
-
 /**
  * Fetch all foods
  */
@@ -415,4 +273,146 @@ export const uploadImage = async (imageUri) => {
     if (!response.ok) throw new Error('Failed to upload image');
     const result = await response.json();
     return result.url;
+};
+
+// --- Category Management ---
+
+/**
+ * Create a new category
+ */
+export const createCategory = async (data) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const newCategory = {
+            id: Date.now().toString(),
+            name: data.name,
+            icon: data.icon,
+        };
+        MOCK_CATEGORIES.push(newCategory);
+        return newCategory;
+    }
+
+    const response = await fetch(`${BASE_URL}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!response.ok) throw new Error('Failed to create category');
+    return response.json();
+};
+
+/**
+ * Update a category
+ */
+export const updateCategory = async (id, data) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const index = MOCK_CATEGORIES.findIndex(c => c.id === id);
+        if (index === -1) throw new Error('Category not found');
+
+        MOCK_CATEGORIES[index] = {
+            ...MOCK_CATEGORIES[index],
+            name: data.name,
+            icon: data.icon,
+        };
+        return MOCK_CATEGORIES[index];
+    }
+
+    const response = await fetch(`${BASE_URL}/categories/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!response.ok) throw new Error('Failed to update category');
+    return response.json();
+};
+
+/**
+ * Delete a category
+ */
+export const deleteCategory = async (id) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const index = MOCK_CATEGORIES.findIndex(c => c.id === id);
+        if (index === -1) throw new Error('Category not found');
+        MOCK_CATEGORIES.splice(index, 1);
+        return true;
+    }
+
+    const response = await fetch(`${BASE_URL}/categories/${id}`, {
+        method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('Failed to delete category');
+    return true;
+};
+
+// --- Unit Management ---
+
+/**
+ * Create a new unit
+ */
+export const createUnit = async (data) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const newUnit = {
+            id: Date.now().toString(),
+            name: data.name,
+            fullName: data.fullName,
+        };
+        MOCK_UNITS.push(newUnit);
+        return newUnit;
+    }
+
+    const response = await fetch(`${BASE_URL}/units`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!response.ok) throw new Error('Failed to create unit');
+    return response.json();
+};
+
+/**
+ * Update a unit
+ */
+export const updateUnit = async (id, data) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const index = MOCK_UNITS.findIndex(u => u.id === id);
+        if (index === -1) throw new Error('Unit not found');
+
+        MOCK_UNITS[index] = {
+            ...MOCK_UNITS[index],
+            name: data.name,
+            fullName: data.fullName,
+        };
+        return MOCK_UNITS[index];
+    }
+
+    const response = await fetch(`${BASE_URL}/units/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+    });
+    if (!response.ok) throw new Error('Failed to update unit');
+    return response.json();
+};
+
+/**
+ * Delete a unit
+ */
+export const deleteUnit = async (id) => {
+    if (USE_MOCK_API) {
+        await delay(300);
+        const index = MOCK_UNITS.findIndex(u => u.id === id);
+        if (index === -1) throw new Error('Unit not found');
+        MOCK_UNITS.splice(index, 1);
+        return true;
+    }
+
+    const response = await fetch(`${BASE_URL}/units/${id}`, {
+        method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('Failed to delete unit');
+    return true;
 };

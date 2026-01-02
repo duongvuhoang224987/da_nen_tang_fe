@@ -1313,11 +1313,21 @@ const HomeScreen = ({ navigation }) => {
                 {/* Header */}
                 <View style={styles.header}>
                     <View>
-                        <Text style={styles.greeting}>Xin chào! 👋</Text>
-                        <Text style={styles.headerTitle}>Bạn muốn mua gì hôm nay?</Text>
+                        <Text style={styles.greeting}>Xin chào,</Text>
+                        <Text style={styles.username}>Người dùng</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 15 }}>
+                        <TouchableOpacity onPress={() => navigation.navigate('Admin')}>
+                            <Ionicons name="settings-outline" size={24} color={COLORS.black} />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
+                            <Image
+                                source={{ uri: 'https://i.pravatar.cc/100' }}
+                                style={styles.avatar}
+                            />
+                        </TouchableOpacity>
                     </View>
                 </View>
-
                 {/* Search Bar */}
                 <View style={styles.searchContainer}>
                     <Ionicons name="search-outline" size={20} color={COLORS.darkGray} />

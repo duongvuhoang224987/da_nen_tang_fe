@@ -21,6 +21,7 @@ import MyGroupsScreen from '../screens/MyGroupsScreen';
 import GroupMembersScreen from '../screens/GroupMembersScreen';
 import CreateGroupScreen from '../screens/CreateGroupScreen';
 import AddMemberScreen from '../screens/AddMemberScreen';
+import AdminScreen from '../screens/AdminScreen';
 import { COLORS } from '../constants/theme';
 
 const Stack = createNativeStackNavigator();
@@ -96,6 +97,7 @@ const AppNavigator = () => {
                         },
                     }}
                 />
+                <Stack.Screen name="Admin" component={AdminScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );
