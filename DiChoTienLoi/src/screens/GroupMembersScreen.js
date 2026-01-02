@@ -8,6 +8,8 @@ import {
     FlatList,
     StatusBar,
     TextInput,
+    Modal,
+    Alert,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -60,8 +62,7 @@ const GroupMembersScreen = ({ navigation, route }) => {
     );
 
     const handleInviteMember = () => {
-        // TODO: Navigate to invite member screen
-        console.log('Invite member');
+        navigation.navigate('AddMember', { groupName, groupId: route?.params?.groupId });
     };
 
     const handleMemberPress = (member) => {
@@ -70,8 +71,44 @@ const GroupMembersScreen = ({ navigation, route }) => {
     };
 
     const handleMemberOptions = (member) => {
-        // TODO: Show member options (remove, change role, etc.)
-        console.log('Member options:', member.name);
+        if (member.role === 'Admin') {
+            Alert.alert('Thông báo', 'Không thể xóa Admin khỏi nhóm.');
+            return;
+        }
+        Alert.alert(
+            'Tùy chọn thành viên',
+            `Bạn muốn làm gì với ${member.name}?`,
+            [
+                { text: 'Hủy', style: 'cancel' },
+                {
+                    text: 'Xem hồ sơ',
+                    onPress: () => console.log('View profile:', member.name),
+                },
+                {
+                    text: 'Xóa khỏi nhóm',
+                    style: 'destructive',
+                    onPress: () => handleRemoveMember(member),
+                },
+            ]
+        );
+    };
+
+    const handleRemoveMember = (member) => {
+        Alert.alert(
+            'Xác nhận xóa',
+            `Bạn có chắc chắn muốn xóa ${member.name} khỏi nhóm?`,
+            [
+                { text: 'Hủy', style: 'cancel' },
+                {
+                    text: 'Xóa',
+                    style: 'destructive',
+                    onPress: () => {
+                        // TODO: Implement API call to remove member
+                        Alert.alert('Thành công', `${member.name} đã được xóa khỏi nhóm.`);
+                    },
+                },
+            ]
+        );
     };
 
     const getRoleBadgeStyle = (role) => {

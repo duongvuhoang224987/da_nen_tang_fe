@@ -11,11 +11,16 @@ import VerifyEmailScreen from '../screens/VerifyEmailScreen';
 import HomeScreen from '../screens/HomeScreen';
 import CartScreen from '../screens/CartScreen';
 import ShopScreen from '../screens/ShopScreen';
+import FridgeScreen from '../screens/FridgeScreen';
 import ProductDetailScreen from '../screens/ProductDetailScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
+import UploadProfilePhotoScreen from '../screens/UploadProfilePhotoScreen';
 import MyGroupsScreen from '../screens/MyGroupsScreen';
 import GroupMembersScreen from '../screens/GroupMembersScreen';
+import CreateGroupScreen from '../screens/CreateGroupScreen';
+import AddMemberScreen from '../screens/AddMemberScreen';
 import { COLORS } from '../constants/theme';
 
 const Stack = createNativeStackNavigator();
@@ -56,7 +61,7 @@ const TabNavigator = () => {
         >
             <Tab.Screen name="Home" component={HomeScreen} />
             <Tab.Screen name="Shop" component={ShopScreen} />
-            <Tab.Screen name="Fridge" component={HomeScreen} />
+            <Tab.Screen name="Fridge" component={FridgeScreen} />
             <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
     );
@@ -72,8 +77,12 @@ const AppNavigator = () => {
                 <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
                 <Stack.Screen name="MainTabs" component={TabNavigator} />
                 <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+                <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+                <Stack.Screen name="UploadProfilePhoto" component={UploadProfilePhotoScreen} />
                 <Stack.Screen name="MyGroups" component={MyGroupsScreen} />
                 <Stack.Screen name="GroupMembers" component={GroupMembersScreen} />
+                <Stack.Screen name="CreateGroup" component={CreateGroupScreen} />
+                <Stack.Screen name="AddMember" component={AddMemberScreen} />
                 <Stack.Screen
                     name="ProductDetail"
                     component={ProductDetailScreen}

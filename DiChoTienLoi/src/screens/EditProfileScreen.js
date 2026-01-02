@@ -53,8 +53,11 @@ const EditProfileScreen = ({ navigation }) => {
     };
 
     const handleChangePhoto = () => {
-        // TODO: Implement photo picker
-        console.log('Change photo');
+        navigation.navigate('UploadProfilePhoto', { currentAvatar: avatar });
+    };
+
+    const handleChangePassword = () => {
+        navigation.navigate('ChangePassword');
     };
 
     const renderDropdownModal = (visible, setVisible, options, selectedValue, onSelect, title) => (
@@ -196,6 +199,21 @@ const EditProfileScreen = ({ navigation }) => {
                         >
                             <Text style={styles.dropdownText}>{timezone.label}</Text>
                             <Ionicons name="chevron-down" size={20} color={COLORS.darkGray} />
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Change Password */}
+                    <View style={styles.inputGroup}>
+                        <Text style={styles.inputLabel}>Bảo mật</Text>
+                        <TouchableOpacity
+                            style={styles.actionButton}
+                            onPress={handleChangePassword}
+                        >
+                            <View style={styles.actionButtonContent}>
+                                <Ionicons name="lock-closed-outline" size={20} color={COLORS.primary} />
+                                <Text style={styles.actionButtonText}>Đổi mật khẩu</Text>
+                            </View>
+                            <Ionicons name="chevron-forward" size={20} color={COLORS.darkGray} />
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -374,6 +392,27 @@ const styles = StyleSheet.create({
     modalOptionTextSelected: {
         color: COLORS.primary,
         fontWeight: '600',
+    },
+    actionButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderWidth: 1,
+        borderColor: COLORS.lightGray,
+        borderRadius: 12,
+        paddingHorizontal: SPACING.m,
+        paddingVertical: SPACING.m,
+        backgroundColor: COLORS.white,
+    },
+    actionButtonContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    actionButtonText: {
+        fontSize: FONT_SIZE.medium,
+        color: COLORS.black,
+        marginLeft: SPACING.s,
+        fontWeight: '500',
     },
 });
 

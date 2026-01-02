@@ -32,8 +32,7 @@ const MyGroupsScreen = ({ navigation }) => {
     const insets = useSafeAreaInsets();
 
     const handleAddGroup = () => {
-        // TODO: Navigate to create group screen
-        console.log('Add new group');
+        navigation.navigate('CreateGroup');
     };
 
     const handleViewLists = (group) => {
@@ -41,8 +40,7 @@ const MyGroupsScreen = ({ navigation }) => {
     };
 
     const handleAddMember = (group) => {
-        // TODO: Navigate to add member screen
-        console.log('Add member to', group.name);
+        navigation.navigate('AddMember', { groupName: group.name, groupId: group.id });
     };
 
     const renderMemberAvatars = (members, maxDisplay = 3) => {

@@ -25,6 +25,8 @@ const ShopScreen = ({ navigation }) => {
             id: '1',
             title: 'Weekly Groceries',
             createdAt: 'Dec 15',
+            assignedTo: 'Nguyễn Văn A',
+            purchaseDate: '2026-01-05',
             items: [
                 { id: '1', name: 'Milk', quantity: '2L', purchased: false },
                 { id: '2', name: 'Bread', quantity: '1 loaf', purchased: true },
@@ -36,6 +38,8 @@ const ShopScreen = ({ navigation }) => {
             id: '2',
             title: 'Party Supplies',
             createdAt: 'Dec 18',
+            assignedTo: 'Trần Thị B',
+            purchaseDate: '2026-01-10',
             items: [
                 { id: '1', name: 'Chips', quantity: '3 bags', purchased: false },
                 { id: '2', name: 'Soda', quantity: '6 pack', purchased: false },
@@ -46,8 +50,13 @@ const ShopScreen = ({ navigation }) => {
 
     // Modal states
     const [createListModalVisible, setCreateListModalVisible] = useState(false);
+    const [editListModalVisible, setEditListModalVisible] = useState(false);
+    const [selectedList, setSelectedList] = useState(null);
     const [newListTitle, setNewListTitle] = useState('');
+    const [newAssignedTo, setNewAssignedTo] = useState('');
+    const [newPurchaseDate, setNewPurchaseDate] = useState('');
     const [newItems, setNewItems] = useState([{ name: '', quantity: '' }]);
+    const [editItems, setEditItems] = useState([]);
 
     // Toggle item purchased status
     const toggleItemPurchased = (listId, itemId) => {
@@ -99,6 +108,8 @@ const ShopScreen = ({ navigation }) => {
             id: Date.now().toString(),
             title: newListTitle.trim(),
             createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+            assignedTo: newAssignedTo.trim() || 'Chưa phân công',
+            purchaseDate: newPurchaseDate || new Date().toISOString().split('T')[0],
             items: validItems.map((item, index) => ({
                 id: (index + 1).toString(),
                 name: item.name.trim(),
@@ -108,14 +119,92 @@ const ShopScreen = ({ navigation }) => {
         };
 
         setShoppingLists([newList, ...shoppingLists]);
-        resetModal();
+        resetCreateModal();
     };
 
-    // Reset modal state
-    const resetModal = () => {
+    // Open edit modal
+    const handleEditList = (list) => {
+        setSelectedList(list);
+        setNewListTitle(list.title);
+        setNewAssignedTo(list.assignedTo || '');
+        setNewPurchaseDate(list.purchaseDate || '');
+        setEditItems(list.items.map(item => ({ name: item.name, quantity: item.quantity })));
+        setEditListModalVisible(true);
+    };
+
+    // Update shopping list
+    const handleUpdateList = () => {
+        if (!selectedList || !newListTitle.trim()) return;
+
+        const validItems = editItems.filter(item => item.name.trim());
+        if (validItems.length === 0) return;
+
+        setShoppingLists(prevLists =>
+            prevLists.map(list =>
+                list.id === selectedList.id
+                    ? {
+                        ...list,
+                        title: newListTitle.trim(),
+                        assignedTo: newAssignedTo.trim() || 'Chưa phân công',
+                        purchaseDate: newPurchaseDate,
+                        items: validItems.map((item, index) => ({
+                            id: (index + 1).toString(),
+                            name: item.name.trim(),
+                            quantity: item.quantity.trim() || '1',
+                            purchased: list.items[index]?.purchased || false,
+                        })),
+                    }
+                    : list
+            )
+        );
+        resetEditModal();
+    };
+
+    // Reset create modal state
+    const resetCreateModal = () => {
         setCreateListModalVisible(false);
         setNewListTitle('');
+        setNewAssignedTo('');
+        setNewPurchaseDate('');
         setNewItems([{ name: '', quantity: '' }]);
+    };
+
+    // Reset edit modal state
+    const resetEditModal = () => {
+        setEditListModalVisible(false);
+        setSelectedList(null);
+        setNewListTitle('');
+        setNewAssignedTo('');
+        setNewPurchaseDate('');
+        setEditItems([]);
+    };
+
+    // Edit items manipulation
+    const addEditItem = () => {
+        setEditItems([...editItems, { name: '', quantity: '' }]);
+    };
+
+    const updateEditItem = (index, field, value) => {
+        const updated = [...editItems];
+        updated[index][field] = value;
+        setEditItems(updated);
+    };
+
+    const removeEditItem = (index) => {
+        if (editItems.length > 1) {
+            setEditItems(editItems.filter((_, i) => i !== index));
+        }
+    };
+
+    // Format date for display
+    const formatPurchaseDate = (dateString) => {
+        if (!dateString) return 'Chưa đặt';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('vi-VN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        });
     };
 
     // Calculate progress
@@ -155,12 +244,32 @@ const ShopScreen = ({ navigation }) => {
         return (
             <View key={list.id} style={styles.listCard}>
                 <View style={styles.listHeader}>
-                    <View>
+                    <View style={styles.listHeaderLeft}>
                         <Text style={styles.listTitle}>{list.title}</Text>
                         <Text style={styles.listDate}>{list.createdAt}</Text>
                     </View>
-                    <View style={styles.progressBadge}>
-                        <Text style={styles.progressText}>{progress}</Text>
+                    <View style={styles.listHeaderRight}>
+                        <View style={styles.progressBadge}>
+                            <Text style={styles.progressText}>{progress}</Text>
+                        </View>
+                        <TouchableOpacity
+                            style={styles.editListButton}
+                            onPress={() => handleEditList(list)}
+                        >
+                            <Ionicons name="create-outline" size={20} color={COLORS.primary} />
+                        </TouchableOpacity>
+                    </View>
+                </View>
+
+                {/* Assigned Person and Purchase Date */}
+                <View style={styles.listMetaRow}>
+                    <View style={styles.listMetaItem}>
+                        <Ionicons name="person-outline" size={14} color={COLORS.darkGray} />
+                        <Text style={styles.listMetaText}>{list.assignedTo || 'Chưa phân công'}</Text>
+                    </View>
+                    <View style={styles.listMetaItem}>
+                        <Ionicons name="calendar-outline" size={14} color={COLORS.darkGray} />
+                        <Text style={styles.listMetaText}>{formatPurchaseDate(list.purchaseDate)}</Text>
                     </View>
                 </View>
 
@@ -245,7 +354,7 @@ const ShopScreen = ({ navigation }) => {
                 visible={createListModalVisible}
                 transparent={true}
                 animationType="slide"
-                onRequestClose={resetModal}
+                onRequestClose={resetCreateModal}
             >
                 <KeyboardAvoidingView
                     style={styles.modalOverlay}
@@ -254,53 +363,212 @@ const ShopScreen = ({ navigation }) => {
                     <View style={styles.modalContent}>
                         {/* Modal Header */}
                         <View style={styles.modalHeader}>
-                            <TouchableOpacity onPress={resetModal}>
-                                <Text style={styles.cancelButton}>Cancel</Text>
+                            <TouchableOpacity onPress={resetCreateModal}>
+                                <Text style={styles.cancelButton}>Hủy</Text>
                             </TouchableOpacity>
-                            <Text style={styles.modalTitle}>New Shopping List</Text>
+                            <Text style={styles.modalTitle}>Tạo danh sách mới</Text>
                             <TouchableOpacity onPress={handleCreateList}>
                                 <Text style={[
                                     styles.saveButton,
                                     (!newListTitle.trim() || !newItems.some(i => i.name.trim())) && styles.saveButtonDisabled
                                 ]}>
-                                    Create
+                                    Tạo
                                 </Text>
                             </TouchableOpacity>
                         </View>
 
-                        {/* List Title Input */}
-                        <View style={styles.inputSection}>
-                            <Text style={styles.inputLabel}>List Name</Text>
-                            <TextInput
-                                style={styles.titleInput}
-                                placeholder="e.g., Weekly Groceries"
-                                placeholderTextColor={COLORS.darkGray}
-                                value={newListTitle}
-                                onChangeText={setNewListTitle}
-                            />
-                        </View>
-
-                        {/* Items Section */}
-                        <View style={styles.itemsSection}>
-                            <View style={styles.itemsSectionHeader}>
-                                <Text style={styles.inputLabel}>Items</Text>
-                                <TouchableOpacity
-                                    style={styles.addItemButton}
-                                    onPress={addItemRow}
-                                >
-                                    <Ionicons name="add-circle" size={24} color={COLORS.primary} />
-                                    <Text style={styles.addItemText}>Add Item</Text>
-                                </TouchableOpacity>
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {/* List Title Input */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Tên danh sách</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="VD: Mua sắm hàng tuần"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newListTitle}
+                                    onChangeText={setNewListTitle}
+                                />
                             </View>
 
-                            <FlatList
-                                data={newItems}
-                                keyExtractor={(_, index) => index.toString()}
-                                renderItem={renderNewItemRow}
-                                style={styles.newItemsList}
-                                showsVerticalScrollIndicator={false}
-                            />
+                            {/* Assigned Person */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Người phụ trách</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="Tên người sẽ đi mua"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newAssignedTo}
+                                    onChangeText={setNewAssignedTo}
+                                />
+                            </View>
+
+                            {/* Purchase Date */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Ngày mua (YYYY-MM-DD)</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="VD: 2026-01-15"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newPurchaseDate}
+                                    onChangeText={setNewPurchaseDate}
+                                />
+                            </View>
+
+                            {/* Items Section */}
+                            <View style={styles.itemsSection}>
+                                <View style={styles.itemsSectionHeader}>
+                                    <Text style={styles.inputLabel}>Thực phẩm</Text>
+                                    <TouchableOpacity
+                                        style={styles.addItemButton}
+                                        onPress={addItemRow}
+                                    >
+                                        <Ionicons name="add-circle" size={24} color={COLORS.primary} />
+                                        <Text style={styles.addItemText}>Thêm</Text>
+                                    </TouchableOpacity>
+                                </View>
+
+                                {newItems.map((item, index) => (
+                                    <View key={index} style={styles.newItemRow}>
+                                        <TextInput
+                                            style={styles.itemNameInput}
+                                            placeholder="Tên thực phẩm"
+                                            placeholderTextColor={COLORS.darkGray}
+                                            value={item.name}
+                                            onChangeText={(value) => updateNewItem(index, 'name', value)}
+                                        />
+                                        <TextInput
+                                            style={styles.itemQuantityInput}
+                                            placeholder="SL"
+                                            placeholderTextColor={COLORS.darkGray}
+                                            value={item.quantity}
+                                            onChangeText={(value) => updateNewItem(index, 'quantity', value)}
+                                        />
+                                        <TouchableOpacity
+                                            style={styles.removeItemButton}
+                                            onPress={() => removeItemRow(index)}
+                                        >
+                                            <Ionicons
+                                                name="close-circle"
+                                                size={22}
+                                                color={newItems.length > 1 ? COLORS.red : COLORS.lightGray}
+                                            />
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
+                        </ScrollView>
+                    </View>
+                </KeyboardAvoidingView>
+            </Modal>
+
+            {/* Edit List Modal */}
+            <Modal
+                visible={editListModalVisible}
+                transparent={true}
+                animationType="slide"
+                onRequestClose={resetEditModal}
+            >
+                <KeyboardAvoidingView
+                    style={styles.modalOverlay}
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                >
+                    <View style={styles.modalContent}>
+                        {/* Modal Header */}
+                        <View style={styles.modalHeader}>
+                            <TouchableOpacity onPress={resetEditModal}>
+                                <Text style={styles.cancelButton}>Hủy</Text>
+                            </TouchableOpacity>
+                            <Text style={styles.modalTitle}>Cập nhật danh sách</Text>
+                            <TouchableOpacity onPress={handleUpdateList}>
+                                <Text style={[
+                                    styles.saveButton,
+                                    !newListTitle.trim() && styles.saveButtonDisabled
+                                ]}>
+                                    Lưu
+                                </Text>
+                            </TouchableOpacity>
                         </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {/* List Title Input */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Tên danh sách</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="Tên danh sách"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newListTitle}
+                                    onChangeText={setNewListTitle}
+                                />
+                            </View>
+
+                            {/* Assigned Person */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Người phụ trách</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="Tên người sẽ đi mua"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newAssignedTo}
+                                    onChangeText={setNewAssignedTo}
+                                />
+                            </View>
+
+                            {/* Purchase Date */}
+                            <View style={styles.inputSection}>
+                                <Text style={styles.inputLabel}>Ngày mua (YYYY-MM-DD)</Text>
+                                <TextInput
+                                    style={styles.titleInput}
+                                    placeholder="VD: 2026-01-15"
+                                    placeholderTextColor={COLORS.darkGray}
+                                    value={newPurchaseDate}
+                                    onChangeText={setNewPurchaseDate}
+                                />
+                            </View>
+
+                            {/* Items Section */}
+                            <View style={styles.itemsSection}>
+                                <View style={styles.itemsSectionHeader}>
+                                    <Text style={styles.inputLabel}>Thực phẩm</Text>
+                                    <TouchableOpacity
+                                        style={styles.addItemButton}
+                                        onPress={addEditItem}
+                                    >
+                                        <Ionicons name="add-circle" size={24} color={COLORS.primary} />
+                                        <Text style={styles.addItemText}>Thêm</Text>
+                                    </TouchableOpacity>
+                                </View>
+
+                                {editItems.map((item, index) => (
+                                    <View key={index} style={styles.newItemRow}>
+                                        <TextInput
+                                            style={styles.itemNameInput}
+                                            placeholder="Tên thực phẩm"
+                                            placeholderTextColor={COLORS.darkGray}
+                                            value={item.name}
+                                            onChangeText={(value) => updateEditItem(index, 'name', value)}
+                                        />
+                                        <TextInput
+                                            style={styles.itemQuantityInput}
+                                            placeholder="SL"
+                                            placeholderTextColor={COLORS.darkGray}
+                                            value={item.quantity}
+                                            onChangeText={(value) => updateEditItem(index, 'quantity', value)}
+                                        />
+                                        <TouchableOpacity
+                                            style={styles.removeItemButton}
+                                            onPress={() => removeEditItem(index)}
+                                        >
+                                            <Ionicons
+                                                name="close-circle"
+                                                size={22}
+                                                color={editItems.length > 1 ? COLORS.red : COLORS.lightGray}
+                                            />
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
+                        </ScrollView>
                     </View>
                 </KeyboardAvoidingView>
             </Modal>
@@ -382,10 +650,36 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
+        marginBottom: SPACING.s,
+    },
+    listHeaderLeft: {
+        flex: 1,
+    },
+    listHeaderRight: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: SPACING.s,
+    },
+    editListButton: {
+        padding: SPACING.xs,
+    },
+    listMetaRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: SPACING.m,
         marginBottom: SPACING.m,
         paddingBottom: SPACING.m,
         borderBottomWidth: 1,
         borderBottomColor: COLORS.gray,
+    },
+    listMetaItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    listMetaText: {
+        fontSize: FONT_SIZE.small,
+        color: COLORS.darkGray,
+        marginLeft: SPACING.xs,
     },
     listTitle: {
         fontSize: FONT_SIZE.medium,
@@ -552,15 +846,17 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.gray,
     },
     itemQuantityInput: {
-        flex: 1,
+        width: 80,
+        minWidth: 80,
         borderWidth: 1,
         borderColor: COLORS.lightGray,
         borderRadius: 8,
-        paddingHorizontal: SPACING.m,
+        paddingHorizontal: SPACING.s,
         paddingVertical: SPACING.s,
         fontSize: FONT_SIZE.medium,
         color: COLORS.black,
         backgroundColor: COLORS.gray,
+        textAlign: 'center',
     },
     removeItemButton: {
         padding: SPACING.xs,
